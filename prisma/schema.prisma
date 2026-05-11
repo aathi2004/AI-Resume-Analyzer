@@ -1,0 +1,136 @@
+// AI Resume Analyzer — Prisma schema
+// Postgres-backed. Pooled DATABASE_URL for runtime, direct URL for migrations.
+
+generator client {
+  provider        = "prisma-client-js"
+  previewFeatures = []
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+// --- Enums ---
+
+enum Plan {
+  FREE
+  PRO
+}
+
+enum SubscriptionStatus {
+  ACTIVE
+  TRIALING
+  PAST_DUE
+  CANCELED
+  INCOMPLETE
+  INCOMPLETE_EXPIRED
+  UNPAID
+  PAUSED
+}
+
+enum AnalysisType {
+  ATS
+  COVER_LETTER
+  JD_MATCH
+  COMPARE
+}
+
+enum AnalysisStatus {
+  PENDING
+  PROCESSING
+  COMPLETED
+  FAILED
+}
+
+// --- Models ---
+
+model User {
+  id            String    @id @default(cuid())
+  clerkId       String    @unique
+  email         String    @unique
+  name          String?
+  imageUrl      String?
+
+  plan          Plan      @default(FREE)
+  monthlyUsage  Int       @default(0)
+  usageResetAt  DateTime  @default(now())
+
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+
+  resumes       Resume[]
+  analyses      Analysis[]
+  subscription  Subscription?
+
+  @@index([clerkId])
+}
+
+model Resume {
+  id            String    @id @default(cuid())
+  userId        String
+  user          User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  title         String
+  fileName      String
+  fileUrl       String
+  fileKey       String    // UploadThing key for deletion
+  fileSize      Int       // bytes
+  extractedText String    @db.Text
+
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+
+  analyses      Analysis[]
+
+  @@index([userId, createdAt])
+}
+
+model Analysis {
+  id            String          @id @default(cuid())
+  userId        String
+  user          User            @relation(fields: [userId], references: [id], onDelete: Cascade)
+  resumeId      String
+  resume        Resume          @relation(fields: [resumeId], references: [id], onDelete: Cascade)
+
+  type          AnalysisType    @default(ATS)
+  status        AnalysisStatus  @default(PENDING)
+
+  // Top-line ATS metrics
+  atsScore      Int?            // 0-100
+  matchScore    Int?            // 0-100, only set for JD_MATCH
+  targetRole    String?
+  jobDescription String?        @db.Text
+
+  // Full structured AI output is stored as JSON for flexibility.
+  // See `types/analysis.ts` for the canonical shape.
+  result        Json?
+
+  // For COVER_LETTER + COMPARE
+  generatedText String?         @db.Text
+  comparedToId  String?         // resumeId being compared against
+
+  // Error message if status = FAILED
+  error         String?
+
+  createdAt     DateTime        @default(now())
+  updatedAt     DateTime        @updatedAt
+
+  @@index([userId, createdAt])
+  @@index([resumeId])
+}
+
+model Subscription {
+  id                    String              @id @default(cuid())
+  userId                String              @unique
+  user                  User                @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  stripeCustomerId      String              @unique
+  stripeSubscriptionId  String?             @unique
+  stripePriceId         String?
+  status                SubscriptionStatus  @default(INCOMPLETE)
+  currentPeriodEnd      DateTime?
+  cancelAtPeriodEnd     Boolean             @default(false)
+
+  createdAt             DateTime            @default(now())
+  updatedAt             DateTime            @updatedAt
+}
