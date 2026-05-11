@@ -1,8 +1,12 @@
-// pdf-parse v2 exposes a `PDFParse` class backed by pdfjs-dist.
-// We run this only in Node runtime (route handlers / server actions), never edge.
+// pdf-parse v1.1.1 — pure-Node parser. We pinned this version because v2's
+// pdfjs-dist dependency uses browser-only globals like `DOMMatrix` that
+// blow up in Vercel's serverless runtime with
+//   ReferenceError: DOMMatrix is not defined
+//
+// Only invoke from route handlers / server actions (Node runtime), never edge.
 
-import { PDFParse } from "pdf-parse";
-import { step, stepError, timer } from "@/lib/logger";
+import pdf from "pdf-parse";
+import { step, timer } from "@/lib/logger";
 
 export interface ExtractedPdf {
   text: string;
@@ -12,22 +16,17 @@ export interface ExtractedPdf {
 export async function extractPdfText(buffer: Buffer): Promise<ExtractedPdf> {
   const t = timer("pdf.extract");
   step("pdf.extract.input", { bytes: buffer.byteLength });
-  const parser = new PDFParse({ data: new Uint8Array(buffer) });
   try {
-    const text = await parser.getText();
-    const result = {
-      text: text.text.trim(),
-      pageCount: text.pages.length,
+    const result = await pdf(buffer);
+    const out = {
+      text: (result.text ?? "").trim(),
+      pageCount: result.numpages ?? 0,
     };
-    t.end({ pageCount: result.pageCount, textChars: result.text.length });
-    return result;
+    t.end({ pageCount: out.pageCount, textChars: out.text.length });
+    return out;
   } catch (err) {
     t.fail(err);
     throw err;
-  } finally {
-    await parser.destroy().catch((err: unknown) =>
-      stepError("pdf.extract.destroy", err)
-    );
   }
 }
 

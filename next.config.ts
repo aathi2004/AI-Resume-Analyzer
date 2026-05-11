@@ -15,9 +15,9 @@ const nextConfig: NextConfig = {
       { protocol: "https", hostname: "*.ufs.sh" },
     ],
   },
-  // pdf-parse pulls in pdfjs-dist at runtime — keep it external so the bundler
-  // doesn't try to inline its workers.
-  serverExternalPackages: ["pdf-parse", "pdfjs-dist"],
+  // pdf-parse@1.1.1 reads bundled pdfjs from disk at runtime — keep external
+  // so the bundler doesn't try to inline it.
+  serverExternalPackages: ["pdf-parse"],
   experimental: {
     serverActions: {
       bodySizeLimit: "10mb",
