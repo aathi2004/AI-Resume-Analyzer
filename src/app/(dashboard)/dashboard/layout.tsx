@@ -8,7 +8,7 @@ import { Topbar } from "@/components/dashboard/topbar";
 
 export default async function DashboardLayout({ children }: { children: React.ReactNode }) {
   const user = await getOrCreateUser();
-  if (!user) redirect("/sign-in");
+  if (!user) redirect("/");
 
   // Reset usage if window expired (rolling 30-day window).
   // Lint rule "no impure call" doesn't apply in async server components;

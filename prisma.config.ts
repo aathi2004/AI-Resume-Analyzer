@@ -11,7 +11,7 @@ loadEnv({ path: ".env" });
 
 import { defineConfig } from "prisma/config";
 
-const url = process.env.DIRECT_URL ?? process.env.DATABASE_URL ?? "postgresql://placeholder";
+const url = process.env.DIRECT_URL ?? process.env.DATABASE_URL ?? "file:./dev.db";
 
 export default defineConfig({
   schema: "prisma/schema.prisma",

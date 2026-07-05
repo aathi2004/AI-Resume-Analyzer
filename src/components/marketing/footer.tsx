@@ -16,7 +16,6 @@ export function Footer() {
         <nav className="flex gap-6 text-sm text-muted-foreground">
           <Link href="#features" className="hover:text-foreground">Features</Link>
           <Link href="#pricing" className="hover:text-foreground">Pricing</Link>
-          <Link href="/sign-in" className="hover:text-foreground">Sign in</Link>
         </nav>
       </div>
     </footer>

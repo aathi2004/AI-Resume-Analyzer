@@ -11,7 +11,7 @@ const tiers = [
     name: "Free",
     price: 0,
     blurb: "Perfect for trying it out.",
-    cta: { label: "Start free", href: "/sign-up" },
+    cta: { label: "Start free", href: "/dashboard" },
     features: [
       "3 AI analyses per month",
       "Up to 2 stored resumes",

@@ -63,7 +63,7 @@ You need credentials for:
 
 | Service | What to grab |
 | --- | --- |
-| **Postgres** (Supabase / Neon / local) | A pooled `DATABASE_URL` (used at runtime) and a direct `DIRECT_URL` (used by `prisma migrate`). For Supabase, the pooled URL ends with `?pgbouncer=true`. For local dev they can be the same string. |
+| **Postgres** (Supabase / Neon / local) | A pooled `DATABASE_URL` (used at runtime) and a direct `DIRECT_URL` (used by `prisma migrate`). For Supabase, the pooled URL should include `?pgbouncer=true&sslmode=require`. For local dev they can be the same string. |
 | **Clerk** | Publishable key, secret key, and a webhook signing secret. Configure a webhook to `https://your-domain/api/webhooks/clerk` subscribed to `user.created`, `user.updated`, `user.deleted`. |
 | **Groq** | A free API key from console.groq.com — set as `GROQ_API_KEY`. The OpenAI Node SDK is pointed at Groq's `/openai/v1` endpoint. |
 | **UploadThing** | A token from the UploadThing dashboard. |
@@ -192,7 +192,7 @@ Prompts intentionally:
 
 ### Database
 
-- **Supabase**: use the Session pooler URL (`?pgbouncer=true&connection_limit=1`) for `DATABASE_URL` and the direct connection for `DIRECT_URL`.
+- **Supabase**: use the Session pooler URL with SSL (`?pgbouncer=true&sslmode=require&connection_limit=1`) for `DATABASE_URL` and the direct connection for `DIRECT_URL`.
 - **Neon**: use the pooled connection for `DATABASE_URL` and the unpooled for `DIRECT_URL`.
 
 ---

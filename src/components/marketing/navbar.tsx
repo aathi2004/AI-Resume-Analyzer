@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { Sparkles } from "lucide-react";
-import { Show } from "@clerk/nextjs";
+// Removed Clerk `Show` usage to hide sign-in / sign-up UI
 import { Button } from "@/components/ui/button";
 import { ModeToggle } from "@/components/mode-toggle";
 import { APP_NAME } from "@/lib/constants";
@@ -23,19 +23,9 @@ export function MarketingNavbar() {
         </nav>
         <div className="flex items-center gap-2">
           <ModeToggle />
-          <Show when="signed-out">
-            <Button asChild variant="ghost" size="sm">
-              <Link href="/sign-in">Sign in</Link>
-            </Button>
-            <Button asChild size="sm">
-              <Link href="/sign-up">Get started</Link>
-            </Button>
-          </Show>
-          <Show when="signed-in">
-            <Button asChild size="sm">
-              <Link href="/dashboard">Dashboard</Link>
-            </Button>
-          </Show>
+          <Button asChild size="sm">
+            <Link href="/dashboard">Dashboard</Link>
+          </Button>
         </div>
       </div>
     </header>

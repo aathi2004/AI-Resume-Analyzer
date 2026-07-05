@@ -7,7 +7,7 @@ generator client {
 }
 
 datasource db {
-  provider = "postgresql"
+  provider = "sqlite"
 }
 
 // --- Enums ---
@@ -75,7 +75,7 @@ model Resume {
   fileUrl       String
   fileKey       String    // UploadThing key for deletion
   fileSize      Int       // bytes
-  extractedText String    @db.Text
+  extractedText String
 
   createdAt     DateTime  @default(now())
   updatedAt     DateTime  @updatedAt
@@ -99,14 +99,14 @@ model Analysis {
   atsScore      Int?            // 0-100
   matchScore    Int?            // 0-100, only set for JD_MATCH
   targetRole    String?
-  jobDescription String?        @db.Text
+  jobDescription String?
 
   // Full structured AI output is stored as JSON for flexibility.
   // See `types/analysis.ts` for the canonical shape.
   result        Json?
 
   // For COVER_LETTER + COMPARE
-  generatedText String?         @db.Text
+  generatedText String?
   comparedToId  String?         // resumeId being compared against
 
   // Error message if status = FAILED

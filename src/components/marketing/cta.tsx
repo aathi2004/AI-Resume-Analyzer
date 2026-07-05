@@ -15,7 +15,7 @@ export function CTA() {
               Three free analyses. No card required. Be job-ready in under five minutes.
             </p>
             <Button asChild size="lg" className="mt-8">
-              <Link href="/sign-up">Get started for free</Link>
+              <Link href="/dashboard">Get started for free</Link>
             </Button>
           </div>
         </div>

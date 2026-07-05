@@ -1,5 +1,14 @@
 import Link from "next/link";
-import { ArrowUpRight, FileText, TrendingUp, Sparkles } from "lucide-react";
+import {
+  ArrowUpRight,
+  BarChart3,
+  FileText,
+  GitCompare,
+  PenLine,
+  Sparkles,
+  Target,
+  TrendingUp,
+} from "lucide-react";
 
 import { db } from "@/lib/db";
 import { requireUser } from "@/lib/auth";
@@ -42,6 +51,33 @@ export default async function DashboardHome() {
     { label: "Total analyses", value: totals._count, icon: Sparkles },
   ];
 
+  const aiFeatures = [
+    {
+      href: "/dashboard/upload",
+      title: "ATS analysis",
+      description: "Upload a resume and get recruiter-grade scoring, section feedback, and skill gaps.",
+      icon: BarChart3,
+    },
+    {
+      href: "/dashboard/job-match",
+      title: "Job description match",
+      description: "Paste a JD to score keyword overlap, role fit, and missing requirements.",
+      icon: Target,
+    },
+    {
+      href: "/dashboard/cover-letter",
+      title: "AI cover letter",
+      description: "Generate a tailored letter grounded in the resume's actual achievements.",
+      icon: PenLine,
+    },
+    {
+      href: "/dashboard/compare",
+      title: "Version compare",
+      description: "Compare two resumes and see what improved, regressed, or should be merged.",
+      icon: GitCompare,
+    },
+  ];
+
   return (
     <div className="space-y-8">
       <div className="flex flex-col md:flex-row md:items-end md:justify-between gap-4">
@@ -73,6 +109,44 @@ export default async function DashboardHome() {
           </Card>
         ))}
       </div>
+
+      <section>
+        <div className="flex items-center justify-between mb-4">
+          <div>
+            <h2 className="font-semibold">AI features</h2>
+            <p className="text-sm text-muted-foreground mt-1">
+              Jump into the workflows powered by the app&apos;s AI engine.
+            </p>
+          </div>
+        </div>
+        <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
+          {aiFeatures.map((feature) => {
+            const Icon = feature.icon;
+
+            return (
+              <Card key={feature.title} className="border-dashed">
+                <CardContent className="p-5 h-full flex flex-col">
+                  <div className="flex items-start justify-between gap-3">
+                    <div className="inline-flex h-10 w-10 items-center justify-center rounded-lg bg-primary/10 text-primary">
+                      <Icon className="h-5 w-5" />
+                    </div>
+                    <Badge variant="secondary">AI</Badge>
+                  </div>
+                  <h3 className="mt-4 font-semibold">{feature.title}</h3>
+                  <p className="mt-1.5 text-sm text-muted-foreground leading-relaxed flex-1">
+                    {feature.description}
+                  </p>
+                  <Button asChild variant="ghost" className="mt-4 justify-start gap-2 px-0">
+                    <Link href={feature.href}>
+                      Open tool <ArrowUpRight className="h-3.5 w-3.5" />
+                    </Link>
+                  </Button>
+                </CardContent>
+              </Card>
+            );
+          })}
+        </div>
+      </section>
 
       <section>
         <div className="flex items-center justify-between mb-4">
